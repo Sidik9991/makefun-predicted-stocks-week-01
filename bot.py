@@ -323,6 +323,18 @@ def cmd_guard(args) -> int:
     return 0
 
 
+def cmd_arm(_args) -> int:
+    """Reset the guard's session-open equity to now (run at each open)."""
+    cred = load_key()
+    acct = api("GET", "/v1/account", key=cred["api_key"])
+    state = load_state()
+    state["session_open_equity"] = float(acct["equity"])
+    state["guard_triggered"] = False
+    save_state(state)
+    print(f"armed session_open_equity={float(acct['equity']):.2f}")
+    return 0
+
+
 def cmd_rebalance(args) -> int:
     cred = load_key()
     key = cred["api_key"]
@@ -337,7 +349,7 @@ def cmd_rebalance(args) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("register", "profile", "bind", "status"):
+    for name in ("register", "profile", "bind", "status", "arm"):
         sub.add_parser(name)
     for name in ("enter", "guard", "flatten", "rebalance"):
         p = sub.add_parser(name)
@@ -346,7 +358,8 @@ def main() -> int:
                        help="extra scale multiplier (0.5 after a stop day)")
     args = ap.parse_args()
     fn = {"register": cmd_register, "profile": cmd_profile,
-          "bind": cmd_bind, "status": cmd_status, "enter": cmd_enter,
+          "bind": cmd_bind, "status": cmd_status, "arm": cmd_arm,
+          "enter": cmd_enter,
           "guard": cmd_guard, "flatten": cmd_flatten,
           "rebalance": cmd_rebalance}[args.cmd]
     return fn(args)
