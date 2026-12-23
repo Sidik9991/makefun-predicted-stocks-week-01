@@ -56,13 +56,20 @@ def api(method: str, path: str, key: str | None = None,
         req.add_header("Content-Type", content_type)
     if key:
         req.add_header("Authorization", f"Bearer {key}")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = resp.read()
-            return json.loads(body) if body else {}
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        raise RuntimeError(f"{method} {path} -> HTTP {e.code}: {detail}") from e
+    attempts = 3 if method == "GET" else 1
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read()
+                return json.loads(body) if body else {}
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError(
+                f"{method} {path} -> HTTP {e.code}: {detail}") from e
+        except Exception:
+            if attempt == attempts - 1:
+                raise
+    raise RuntimeError(f"{method} {path} failed")
 
 
 def load_key() -> dict:
@@ -184,17 +191,20 @@ def cmd_status(_args) -> int:
 
 
 def tradable_symbols(key: str) -> set[str]:
+    """Per-symbol lookup: the full instruments page is large and drops."""
     found: set[str] = set()
-    cursor = None
-    for _ in range(30):
-        path = "/v1/instruments?limit=200" + (f"&cursor={cursor}" if cursor else "")
-        page = api("GET", path, key=key)
-        for it in page.get("items", []):
-            if it.get("asset_class") == "stock" and it.get("tradable"):
-                found.add(it["symbol"])
-        if not page.get("has_more"):
-            break
-        cursor = page.get("next_cursor")
+    for sym in BASKET:
+        try:
+            it = api("GET", f"/v1/instruments/{sym}", key=key)
+        except RuntimeError:
+            continue
+        inst = it.get("instrument", it)
+        # `tradable` reads false outside regular hours; active + not
+        # close-only is the availability signal that holds pre-market.
+        if (inst.get("asset_class") == "stock"
+                and inst.get("status") == "active"
+                and not inst.get("close_only")):
+            found.add(sym)
     return found
 
 
