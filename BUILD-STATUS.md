@@ -119,8 +119,8 @@ NYSE regular session = 21:30-04:00 WIB (24 Dec: 21:30-01:00 WIB).
 - Submit (after fills verified, before 31 Dec 05:13 WIB deadline):
   bundle this session's transcript (reconstruct from DB if ~/agents
   still empty), check, submit HEAD unchanged, title <= 200 chars:
-  "Harbor Straddle Week — 16-name quality core, levered satellite,
-  inverse hedge, ~114% gross, MPPM gamma=10 guard". Verify server
+  "Harbor Straddle Week — concentrated TQQQ/SSO levered core + QQQ/NVDA,
+  ~138% gross beta 2.36, -2.5%/+4.0% guard, MPPM gamma=10". Verify server
   status + record submission id/claim code in ledger + daily memory.
 
 ## Status eksekusi
@@ -130,3 +130,26 @@ NYSE regular session = 21:30-04:00 WIB (24 Dec: 21:30-01:00 WIB).
 - [ ] commit PREDICTED.json + BUILD-STATUS (= HEAD), push GitHub + About
 - [ ] trading sessions 23/24/28/29/30 Dec per plan above
 - [ ] bundle/check/submit + verify server status
+
+## UJI REVISI 2026-12-23 21:36 WIB (sebelum sesi 1, belum ada fills)
+Trigger: final predicted-crypto-race-01 malam ini (#148, MPPM 0.938,
+tanpa hadiah) adalah pola ketiga hari ini — basket diversifikasi kalah
+jauh dari garis bayar; pemenang = konsentrasi levered/tren + re-entry.
+Basket awal (gross 114%, beta 1.30, stop -1.6%/lock +2.2%) diganti
+sebelum trading pertama (HEAD baru, tag mf1 mengikuti HEAD baru):
+TQQQ 28% / SSO 22% / QQQ 18% / NVDA 12% / SPY 10% / AVGO 6% / META 5% /
+fillers kecil / SH+PSQ 2%+2%, scale 1.10 => gross ~138%, beta ~2.36,
+stop -2.5%, lock +4.0% + re-entry sesi yang sama bila >2 jam tersisa.
+Monte Carlo model sama (60k paths, close-return): basket awal
+P(MPPM>1)=0.225, P(>2)=0.058, P(>3)=0.008, median +0.072; basket baru
+s1.10 stop-2.0/lock4.0: P(>1)=0.340, P(>2)=0.187, P(>3)=0.089.
+Intraday-path model (13 langkah/sesi, guard 30-menitan, 30k paths,
+lebih realistis — stop ketat terlihat lebih buruk): awal P(>2)=0.067
+median +0.021; baru stop-2.5/lock4.0 P(>2)=0.177 median -0.132
+p05 -6.23% p95 +8.43%. Vonis: turnamen top-25 dari 763+ subs membayar
+ekor kanan, bukan median — terima median lebih buruk demi P(zona bayar)
+~3x lipat. Gerbang validitas tidak berubah: 16 order tagged, fills>=10,
+out_of_class=0, bind/avatar sudah terverifikasi.
+Guard plan update: setelah lock flatten, run watch berikutnya re-enter
+full bila >2 jam ke close; setelah stop, flat sisa sesi, sesi berikut
+half gross (--scale 0.5). Title submit mengikuti README baru.

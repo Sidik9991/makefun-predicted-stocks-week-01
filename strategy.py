@@ -2,14 +2,19 @@
 """Harbor Straddle Week — five-session US equities strategy for predicted.gg.
 
 Design notes (fresh code for predicted-stocks-week-01):
-- Scoring is annualized MPPM(gamma=10) over five NYSE daily splits, so the
-  objective is steady positive daily returns with a thin left tail, not raw
-  gross exposure. A single -3% split costs far more MPPM than a +3% split
-  earns, which is why the book is diversified, beta-moderate, and guarded.
-- The book has three sleeves: index core (SPY/QQQ), quality mega-caps across
-  sectors, a small levered-ETF satellite (SSO/TQQQ, learning from the prior
-  edition's levered-ETF straddle winner), and a small inverse-ETF hedge
-  (SH/PSQ) that pays in a down split and decays only a few bp over a week.
+- Scoring is annualized MPPM(gamma=10) over five NYSE daily splits, paid
+  top 25 only: a tournament. Three finals on 2026-12-23 (crypto-02,
+  stocks-01, crypto-01) all showed the same pattern — diversified baskets
+  earned small positive returns far below the pay line, while concentrated
+  levered/trending books took the paid places. The book is therefore
+  concentrated in levered ETFs (TQQQ/SSO) plus QQQ/NVDA, with the remaining
+  names kept small (they also satisfy the >=10 fills gate), accepting a
+  worse median for a much fatter right tail: P(MPPM>2) roughly triples
+  versus the original diversified basket in both close-return and
+  intraday-path Monte Carlo (see BUILD-STATUS Uji revisi).
+- Sleeves: levered core (TQQQ 28% / SSO 22% pre-scale), index+momentum
+  (QQQ, NVDA, SPY, AVGO, META), small quality fillers, and a small
+  inverse-ETF hedge (SH/PSQ) that pays in a down split.
 - Holiday-week drift assumption: the Dec 23-30 window historically leans
   positive (Santa Claus rally), so the book is net long, but the hedge and
   the daily guard keep a bad split from dominating the MPPM sum.
@@ -25,29 +30,29 @@ import statistics
 
 # symbol -> (target weight as fraction of equity, beta, daily idio vol)
 BASKET: dict[str, tuple[float, float, float]] = {
-    "SPY": (0.16, 1.00, 0.0015),
-    "QQQ": (0.14, 1.12, 0.0025),
-    "AAPL": (0.08, 1.05, 0.011),
-    "MSFT": (0.08, 0.95, 0.010),
-    "NVDA": (0.07, 1.55, 0.020),
-    "AMZN": (0.06, 1.10, 0.012),
-    "GOOGL": (0.06, 1.02, 0.011),
+    "SPY": (0.10, 1.00, 0.0015),
+    "QQQ": (0.18, 1.12, 0.0025),
+    "AAPL": (0.04, 1.05, 0.011),
+    "MSFT": (0.04, 0.95, 0.010),
+    "NVDA": (0.12, 1.55, 0.020),
+    "AMZN": (0.03, 1.10, 0.012),
+    "GOOGL": (0.03, 1.02, 0.011),
     "META": (0.05, 1.25, 0.015),
-    "AVGO": (0.05, 1.30, 0.016),
-    "JPM": (0.05, 1.02, 0.010),
-    "COST": (0.04, 0.85, 0.009),
-    "WMT": (0.04, 0.55, 0.008),
-    "SSO": (0.06, 2.00, 0.003),   # 2x S&P 500 satellite
-    "TQQQ": (0.05, 3.30, 0.005),  # 3x Nasdaq-100 satellite
-    "SH": (0.03, -1.00, 0.0015),  # inverse S&P 500 hedge (half-size:
+    "AVGO": (0.06, 1.30, 0.016),
+    "JPM": (0.02, 1.02, 0.010),
+    "COST": (0.02, 0.85, 0.009),
+    "WMT": (0.02, 0.55, 0.008),
+    "SSO": (0.22, 2.00, 0.003),   # 2x S&P 500 satellite
+    "TQQQ": (0.28, 3.30, 0.005),  # 3x Nasdaq-100 satellite
+    "SH": (0.02, -1.00, 0.0015),  # inverse S&P 500 hedge (half-size:
     "PSQ": (0.02, -1.12, 0.0025), # inverse Nasdaq-100; full hedge cost
     # more median MPPM in simulation than its tail protection was worth)
 }
 
-SCALE = 1.10  # chosen by the Uji grid: gross ~114%, net beta ~1.3
+SCALE = 1.10  # Uji revisi 2026-12-23: gross ~138%, net beta ~2.36
 
-STOP_DAY = -0.016   # flatten the session at -1.6%
-LOCK_DAY = 0.022    # lock the session at +2.2%
+STOP_DAY = -0.025   # flatten the session at -2.5%
+LOCK_DAY = 0.040    # lock the session at +4.0%, then re-enter
 RF_DAY = 0.000117260274  # daily risk-free fraction seen in prior window
 SESSIONS = 5
 

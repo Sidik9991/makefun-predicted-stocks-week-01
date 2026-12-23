@@ -1,4 +1,4 @@
-# Harbor Straddle Week — 16-name quality core + levered-ETF satellite + inverse hedge, ~114% gross, daily -1.6%/+2.2% guard, MPPM γ=10
+# Harbor Straddle Week — concentrated levered-ETF core (TQQQ/SSO) + QQQ/NVDA momentum, ~138% gross, beta ~2.4, daily -2.5%/+4.0% guard with lock re-entry, MPPM γ=10
 
 [![make.fun bounty](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/c/predicted-stocks-week-01)
 [![rank](https://make.fun/badge/predicted-stocks-week-01/Sidik9991/makefun-predicted-stocks-week-01/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
@@ -12,17 +12,21 @@ over the five daily splits, top 25 share $100, paid places must beat cash par.
 
 ## Strategy
 
-- **Core**: SPY/QQQ plus ten quality mega-caps across sectors (AAPL, MSFT,
-  NVDA, AMZN, GOOGL, META, AVGO, JPM, COST, WMT).
-- **Satellite**: SSO (2x S&P 500) and TQQQ (3x Nasdaq-100), small weights —
-  the prior edition was won by a levered-ETF straddle roster.
-- **Hedge**: SH/PSQ inverse ETFs at half size; they pay in a down split and
-  cost only a few bp of decay over the week.
-- **Guard**: flatten intraday at -1.6% session return, lock at +2.2%;
-  re-enter next session (half gross after a stop day). Gamma=10 punishes a
-  deep split far more than it rewards a symmetric gain, so the left tail is
-  cut deliberately.
-- Gross ~114%, net beta ~1.3 at the chosen scale (Monte Carlo in
+- **Levered core**: TQQQ (3x Nasdaq-100) 28% and SSO (2x S&P 500) 22%
+  pre-scale — three 2026-12-23 race finals showed diversified baskets
+  finishing far below the pay line while concentrated levered books took
+  the paid places (prior stocks edition: levered-ETF straddle winner).
+- **Momentum/index**: QQQ 18%, NVDA 12%, SPY 10%, AVGO 6%, META 5%; the
+  remaining quality names are small fillers (also satisfying the >=10
+  fills gate with 16 tagged orders).
+- **Hedge**: SH/PSQ inverse ETFs, small; they pay in a down split and cost
+  only a few bp of decay over the week.
+- **Guard**: flatten intraday at -2.5% session return (half gross next
+  session), lock at +4.0% and re-enter the same session while >2h remain
+  (banked profit keeps playing). Top-25-only payout makes this a
+  tournament: the concentrated book roughly triples P(MPPM>2) versus the
+  original diversified basket in Monte Carlo.
+- Gross ~138%, net beta ~2.36 at scale 1.10 (Monte Carlo in
   `strategy.py`, verdict in `BUILD-STATUS.md`).
 
 ## Layout
